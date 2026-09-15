@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# DIY dashboard prototype for issue #173 (Port.io vs. DIY board evaluation).
+# DIY dashboard prototype, originally for dfadler/agent-config#173 (Port.io
+# vs. DIY board evaluation); this repo is where it and its companion
+# session-status receiver graduated to once dfadler/agent-config#240
+# combined them into one view (see below).
 #
 # Pulls real data straight from the GitHub REST API via the already-
 # authenticated `gh` CLI for a small list of repos — open PR count, the
@@ -8,23 +11,22 @@
 # configured in this environment) are required.
 #
 # This is deliberately narrow: it only demonstrates the GitHub leg of the
-# "DIY board hitting REST APIs directly" option described in issue #173.
-# Vercel/Neon/Sentry are NOT wired up here — this environment has no
-# credentials for those, so that part of the comparison stayed desk
-# research (see the issue #173 comment for what each of those legs would
-# require).
+# "DIY board hitting REST APIs directly" option described in
+# dfadler/agent-config#173. Vercel/Neon/Sentry are NOT wired up here — that
+# part of the comparison stayed desk research (see the issue comment for
+# what each of those legs would require).
 #
-# Issue #240 extended this with a second, independent data source: a running
-# scripts/session-status-hook-receiver/receiver.py instance's `GET /status`.
-# When reachable, each repo's card also lists the live Claude Code sessions
-# whose cwd resolves (via `git remote get-url origin`) to that repo. The
-# receiver is optional and often not running, so this degrades explicitly
-# (a banner, not a silent empty section) rather than failing the whole
-# render — the same failure-vs-empty-data distinction already used for `gh`
-# above.
+# dfadler/agent-config#240 extended this with a second, independent data
+# source: a running session-status-hook-receiver/receiver.py instance's
+# `GET /status`. When reachable, each repo's card also lists the live Claude
+# Code sessions whose cwd resolves (via `git remote get-url origin`) to that
+# repo. The receiver is optional and often not running, so this degrades
+# explicitly (a banner, not a silent empty section) rather than failing the
+# whole render — the same failure-vs-empty-data distinction already used for
+# `gh` above.
 set -euo pipefail
 
-# Exit-code taxonomy — see the hygiene baseline in claude/CLAUDE.md.
+# Exit-code taxonomy.
 readonly EXIT_OK=0
 readonly EXIT_USAGE=2
 readonly EXIT_DEPENDENCY=4
@@ -37,7 +39,7 @@ Build a small static HTML dashboard from real GitHub data (open PR count,
 latest CI run conclusion, recent issue activity) for one or more
 "owner/repo" arguments, using the `gh` CLI (must already be authenticated).
 
-If a scripts/session-status-hook-receiver/receiver.py instance is reachable
+If a session-status-hook-receiver/receiver.py instance is reachable
 at --status-url, each repo's card also lists live Claude Code sessions whose
 cwd resolves to that repo (via `git remote get-url origin`); sessions that
 don't resolve to any tracked repo are listed in a separate "Other sessions"
@@ -305,7 +307,8 @@ for repo in "${repos[@]}"; do
   run_detail="$run_status"
   [ -n "$run_created" ] && run_detail="$run_status, started $run_created"
 
-  # 4. Live Claude Code sessions correlated to this repo (issue #240), from
+  # 4. Live Claude Code sessions correlated to this repo
+  # (dfadler/agent-config#240), from
   # the session-status receiver snapshot fetched once above. Omitted
   # entirely when the receiver wasn't reachable — the page-level banner
   # already explains that, so this section isn't shown as if it confirmed
@@ -413,7 +416,7 @@ cat >"$output_file" <<HTML
 </head>
 <body>
 <h1>DIY GitHub Dashboard Prototype</h1>
-<p class="meta">Generated ${generated_at} · fetched ${#repos[@]} repo(s) in ${fetch_seconds}s via \`gh\` CLI · built for issue #173</p>
+<p class="meta">Generated ${generated_at} · fetched ${#repos[@]} repo(s) in ${fetch_seconds}s via \`gh\` CLI · built for dfadler/agent-config#173</p>
 ${session_status_banner}
 ${cards}
 ${other_sessions_section}

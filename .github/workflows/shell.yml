@@ -1,0 +1,69 @@
+name: Shell
+
+# Lints and tests this repo's one bash script, through the same `make`
+# targets humans use locally, so CI and `make check` can never drift.
+#
+# Tools are pinned to exact versions so a newer shellcheck adding a check, or
+# a shfmt tweaking its output, can't turn a green main red without a bump
+# here.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  SHFMT_VERSION: v3.13.1
+  # Artifacts are verified before they run. mvdan/sh publishes no checksums
+  # file, so this value was recorded by downloading the pinned release once —
+  # that PINS the artifact (a later silent replacement, or a MITM on a future
+  # run, fails loudly) but it does not establish provenance the way a signed
+  # upstream manifest would. On a version bump, re-record with:
+  #   curl -fsSL <url> | shasum -a 256
+  SHFMT_SHA256: fb096c5d1ac6beabbdbaa2874d025badb03ee07929f0c9ff67563ce8c75398b1
+  # bats is a git clone, so it gets a commit SHA instead: a tag is mutable and
+  # can be repointed at different code under the same name.
+  BATS_VERSION: v1.11.1
+  BATS_COMMIT: b640ec3cf2c7c9cfc9e6351479261186f76eeec8
+
+jobs:
+  shell:
+    name: shellcheck + shfmt + bats
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install shellcheck
+        uses: ./.github/actions/install-shellcheck
+
+      - name: Install shfmt ${{ env.SHFMT_VERSION }}
+        run: |
+          curl -fsSL -o /tmp/shfmt \
+            "https://github.com/mvdan/sh/releases/download/${SHFMT_VERSION}/shfmt_${SHFMT_VERSION}_linux_amd64"
+          echo "${SHFMT_SHA256}  /tmp/shfmt" | sha256sum -c -
+          sudo install -m 0755 /tmp/shfmt /usr/local/bin/shfmt
+          rm -f /tmp/shfmt
+          shfmt --version
+
+      - name: Install bats ${{ env.BATS_VERSION }}
+        run: |
+          git clone --filter=blob:none --no-checkout \
+            https://github.com/bats-core/bats-core.git /tmp/bats-core
+          git -C /tmp/bats-core checkout --detach "$BATS_COMMIT"
+          sudo /tmp/bats-core/install.sh /usr/local
+          bats --version
+
+      - name: Lint (shellcheck + shfmt)
+        run: make lint-sh
+
+      - name: Test (bats)
+        run: make test-sh

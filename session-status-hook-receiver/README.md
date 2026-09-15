@@ -165,7 +165,7 @@ turn. `Stop` only fires once Claude finishes responding, so it never fired;
 session, a heavier setup this prototype didn't attempt once the more basic
 model-turn path was already blocked.
 
-For those two, this repo's `scripts/tests/test_session_status_receiver.py`
+For those two, this repo's `tests/test_session_status_receiver.py`
 schema-validates the receiver against the *exact* JSON shapes quoted above
 (copied from the docs, not reimplemented from memory), including
 `agent_needs_input` specifically — `test_notification_agent_needs_input_marks_session_blocked`
@@ -173,7 +173,7 @@ and `test_stop_marks_session_done`. Run it with:
 
 ```bash
 make venv
-.venv/bin/python -m pytest scripts/tests/test_session_status_receiver.py -v
+.venv/bin/python -m pytest tests/test_session_status_receiver.py -v
 ```
 
 If you want to close this gap for real: fix the OAuth session on whatever
@@ -203,7 +203,7 @@ handful of events Claude Code already models as "notification-worthy" (needs
 input, turn finished, session ended), but says nothing about ongoing
 progress. Tailing the JSONL gives continuous progress visibility at the cost
 of parsing an internal, not-necessarily-stable transcript format and running
-your own file-watching loop. For #170's dashboard layer, the practical answer
+your own file-watching loop. For dfadler/agent-config#170's dashboard layer, the practical answer
 is probably both: hooks for the state transitions that matter for triage
 ("does this session need me right now"), tailing (or `UserPromptSubmit`/
 `PreToolUse` hooks) only if per-turn progress detail turns out to matter too.
@@ -217,7 +217,7 @@ Instead:
 1. Create a throwaway project directory (or reuse `example-project/` here).
 2. Copy `example-project/.claude/settings.json` into that project's
    `.claude/settings.json`, adjusting the port if you changed `--port`.
-3. Run `python3 scripts/session-status-hook-receiver/receiver.py`.
+3. Run `python3 session-status-hook-receiver/receiver.py`.
 4. `cd` into the scratch project and run `claude` normally — trigger a
    permission prompt, let it finish a response, and exit — and watch the
    receiver's table update in your terminal.
@@ -226,7 +226,7 @@ Instead:
 
 ## Tests
 
-`scripts/tests/test_session_status_receiver.py` starts the real receiver on
+`tests/test_session_status_receiver.py` starts the real receiver on
 an ephemeral localhost port and posts payloads copied verbatim from the docs
 examples above, covering: `agent_needs_input` marking a session
 `needs-input`; `Stop` marking a session `done`; `SessionEnd` marking a session

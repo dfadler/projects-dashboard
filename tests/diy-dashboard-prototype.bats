@@ -1,5 +1,5 @@
 #!/usr/bin/env bats
-# Unit tests for scripts/diy-dashboard-prototype.sh
+# Unit tests for diy-dashboard-prototype.sh
 #
 # The script under test calls the real `gh` CLI against live GitHub repos, so
 # these tests never invoke real `gh` — per this repo's hermetic-test
@@ -10,7 +10,7 @@
 
 load helpers
 
-SCRIPT="$REPO_ROOT/scripts/diy-dashboard-prototype.sh"
+SCRIPT="$REPO_ROOT/diy-dashboard-prototype.sh"
 
 setup() {
   make_sandbox
@@ -200,7 +200,7 @@ EOF
   assert_output_contains "No issues found."
 }
 
-# --- issue #240: session-status receiver integration ---------------------
+# --- dfadler/agent-config#240: session-status receiver integration -------
 #
 # The sandbox's default `curl` shim (installed by make_sandbox) blocks the
 # network with exit 97 — exercising the "receiver unreachable" path with no

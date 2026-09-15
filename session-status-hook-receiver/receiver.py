@@ -37,9 +37,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any, Dict, List, Optional, TextIO
 
 # Notification `notification_type` values that mean "a human needs to look at
-# this session." `agent_needs_input` is the one #172 asks for specifically --
-# it only fires for a background session while Agent View is open, or for an
-# agent-team teammate's terminal setup question (Claude Code >= 2.1.198). The
+# this session." `agent_needs_input` is the one dfadler/agent-config#172
+# asks for specifically -- it only fires for a background session while
+# Agent View is open, or for an agent-team teammate's terminal setup
+# question (Claude Code >= 2.1.198). The
 # other two are included so the receiver produces visible "blocked" signals
 # from an ordinary single foreground session too, which is what makes this
 # prototype file-checkable end to end without standing up Agent View plus a

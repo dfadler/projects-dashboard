@@ -1,11 +1,12 @@
-"""Hermetic tests for the session-status hook receiver (issue #172).
+"""Hermetic tests for the session-status hook receiver (dfadler/agent-config#172).
 
 Starts the real receiver on an ephemeral localhost port (no network, no real
 Claude Code session) and POSTs synthetic payloads shaped exactly like the
 JSON examples on https://code.claude.com/docs/en/hooks for the Notification,
 Stop, and SessionEnd events, then asserts on the resulting /status snapshot.
 
-This is the schema-validation half of #172's validation story: it proves the
+This is the schema-validation half of dfadler/agent-config#172's validation
+story: it proves the
 receiver's parsing and status-derivation logic is correct against the
 documented payload shape, independent of whether a live Claude Code session
 was used to generate the request (see the skill's README for what was also
@@ -70,7 +71,7 @@ def get_status(base_url: str) -> list[Dict[str, Any]]:
 def test_notification_agent_needs_input_marks_session_blocked(server: str) -> None:
     # Payload shape taken verbatim from the Notification example on
     # https://code.claude.com/docs/en/hooks, with notification_type swapped
-    # to agent_needs_input (the value #172 asks for specifically).
+    # to agent_needs_input (the value dfadler/agent-config#172 asks for).
     post_hook(
         server,
         {
